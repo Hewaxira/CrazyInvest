@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InvestAgent——NVIDIA NeMo Agent Toolkit 智能投资分析平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            background: #f9f9f9;
+        }
+
+        .section h2 {
+            color: #4a5568;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+        }
+
+        .result-section {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .result-section h3 {
+            color: #4a5568;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .result-content {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .success {
+            color: #38a169;
+            font-weight: 600;
+        }
+
+        .error {
+            color: #e53e3e;
+            font-weight: 600;
+        }
+
+        .loading {
+            color: #667eea;
+            font-style: italic;
+        }
+
+        .portfolio-display {
+            background: #f0f4f8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .stock-item {
+            display: inline-block;
+            background: white;
+            padding: 8px 12px;
+            margin: 5px;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+            font-size: 14px;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 30px;
+            opacity: 0.8;
+        }
+
+        .footer a {
+            color: white;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 InvestAgent</h1>
+            <p>NVIDIA NeMo Agent Toolkit 智能投资分析平台</p>
+        </div>
+
+        <div class="main-content">
+            <!-- 投资组合管理 -->
+            <div class="section">
+                <h2>📊 投资组合管理</h2>
+                
+                <div class="portfolio-display" id="portfolioDisplay">
+                    <strong>当前投资组合：</strong>
+                    <div id="portfolioList">暂无股票</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="stockInput">添加股票到投资组合 (格式: 股票代码,股票名称,数量)</label>
+                    <textarea id="stockInput" rows="3" placeholder="例如:&#10;688256,寒武纪-U,1000&#10;000001,平安银行,2000&#10;AAPL,苹果公司,100"></textarea>
+                </div>
+
+                <button class="btn" onclick="addStocks()">➕ 添加股票</button>
+                <button class="btn btn-secondary" onclick="getPortfolio()">📋 查看投资组合</button>
+                <button class="btn btn-danger" onclick="clearPortfolio()">🗑️ 清空投资组合</button>
+            </div>
+
+            <!-- 深度研究分析 -->
+            <div class="section">
+                <h2>🔍 深度研究分析</h2>
+                <p>基于NVIDIA NeMo Agent Toolkit的多维度投资分析，包括市场数据、新闻情绪、评论分析和技术指标。</p>
+                
+                <button class="btn btn-secondary" onclick="deepResearch()">🚀 执行深度研究分析</button>
+            </div>
+
+            <!-- 结果显示 -->
+            <div class="result-section" id="resultSection">
+                <h3>📋 分析结果</h3>
+                <div class="result-content" id="resultContent">等待分析结果...</div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>🤖 基于 NVIDIA NeMo Agent Toolkit 构建</p>
+            <p>
+                <a href="/docs" target="_blank">API文档</a> | 
+                <a href="/health" target="_blank">健康检查</a> | 
+                <a href="/demo" target="_blank">演示功能</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+
+        // 显示加载状态
+        function showLoading(sectionId = 'resultContent') {
+            const element = document.getElementById(sectionId);
+            element.innerHTML = '<div class="loading">⏳ 正在处理中，请稍候...</div>';
+        }
+
+        // 显示错误信息
+        function showError(message, sectionId = 'resultContent') {
+            const element = document.getElementById(sectionId);
+            element.innerHTML = `<div class="error">❌ ${message}</div>`;
+        }
+
+        // 显示成功信息
+        function showSuccess(message, sectionId = 'resultContent') {
+            const element = document.getElementById(sectionId);
+            element.innerHTML = `<div class="success">✅ ${message}</div>`;
+        }
+
+        // 添加股票到投资组合
+        async function addStocks() {
+            const stockInput = document.getElementById('stockInput').value.trim();
+            
+            if (!stockInput) {
+                alert('请输入股票信息');
+                return;
+            }
+
+            try {
+                // 解析股票输入
+                const stocks = [];
+                const lines = stockInput.split('\n');
+                
+                for (const line of lines) {
+                    const parts = line.trim().split(',');
+                    if (parts.length >= 3) {
+                        stocks.push({
+                            symbol: parts[0].trim(),
+                            name: parts[1].trim(),
+                            quantity: parseInt(parts[2].trim())
+                        });
+                    }
+                }
+
+                if (stocks.length === 0) {
+                    alert('请输入有效的股票信息');
+                    return;
+                }
+
+                showLoading();
+
+                const response = await fetch(`${API_BASE}/portfolio/add-stocks`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(stocks)
+                });
+
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    showSuccess(result.message);
+                    // 清空输入框
+                    document.getElementById('stockInput').value = '';
+                    // 更新投资组合显示
+                    await getPortfolio();
+                } else {
+                    showError(result.error || '添加股票失败');
+                }
+            } catch (error) {
+                showError(`添加股票失败: ${error.message}`);
+            }
+        }
+
+        // 获取投资组合信息
+        async function getPortfolio() {
+            try {
+                showLoading('portfolioList');
+
+                const response = await fetch(`${API_BASE}/portfolio`);
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    const portfolio = result.data;
+                    const portfolioList = document.getElementById('portfolioList');
+                    
+                    if (portfolio.total_stocks === 0) {
+                        portfolioList.innerHTML = '暂无股票';
+                    } else {
+                        let html = '';
+                        portfolio.stocks.forEach(stock => {
+                            html += `<div class="stock-item">${stock.symbol} (${stock.name}) - ${stock.quantity}股</div>`;
+                        });
+                        portfolioList.innerHTML = html;
+                    }
+                } else {
+                    showError(result.error || '获取投资组合失败', 'portfolioList');
+                }
+            } catch (error) {
+                showError(`获取投资组合失败: ${error.message}`, 'portfolioList');
+            }
+        }
+
+        // 清空投资组合
+        async function clearPortfolio() {
+            if (!confirm('确定要清空投资组合吗？此操作不可撤销。')) {
+                return;
+            }
+
+            try {
+                showLoading();
+
+                // 这里需要实现清空投资组合的API
+                // 暂时使用重新加载页面的方式
+                location.reload();
+            } catch (error) {
+                showError(`清空投资组合失败: ${error.message}`);
+            }
+        }
+
+        // 执行深度研究分析
+        async function deepResearch() {
+            try {
+                showLoading();
+
+                const response = await fetch(`${API_BASE}/portfolio/deep-research`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    const data = result.data;
+                    let content = `✅ ${result.message}\n\n`;
+                    
+                    content += `📊 投资组合概览:\n`;
+                    content += `- 分析股票数量: ${data.portfolio_symbols.length}\n`;
+                    content += `- 分析时间: ${data.generated_at}\n\n`;
+                    
+                    content += `📋 深度分析报告:\n`;
+                    content += `==========================================\n`;
+                    content += data.report;
+                    content += `\n==========================================\n`;
+                    
+                    document.getElementById('resultContent').innerHTML = `<pre>${content}</pre>`;
+                } else {
+                    showError(result.error || '深度研究分析失败');
+                }
+            } catch (error) {
+                showError(`深度研究分析失败: ${error.message}`);
+            }
+        }
+
+        // 页面加载时获取投资组合信息
+        window.onload = function() {
+            getPortfolio();
+        };
+    </script>
+</body>
+</html>

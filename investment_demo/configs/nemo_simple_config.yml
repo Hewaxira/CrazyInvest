@@ -1,0 +1,47 @@
+# NVIDIA NeMo Agent Toolkit Investment Analysis - 简化配置
+# 使用内置工具和百炼API
+
+general:
+  use_uvloop: true
+  verbose: true
+
+# LLM配置 - 使用百炼API
+llms:
+  bailian_llm:
+    _type: openai
+    model_name: "qwen-plus"
+    api_key: "sk-f56610e3a8904dfb90a098c700d3f284"
+    base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+    temperature: 0.1
+    max_tokens: 2000
+
+# 使用内置工具
+functions:
+  current_datetime:
+    _type: current_datetime
+    description: "获取当前日期和时间"
+  
+  tavily_search:
+    _type: tavily_internet_search
+    description: "使用Tavily API进行实时网络搜索"
+
+# 工作流配置
+workflows:
+  investment_analysis:
+    _type: react_agent
+    tool_names: [current_datetime, tavily_search]
+    llm_name: bailian_llm
+    verbose: true
+    parse_agent_response_max_retries: 3
+    description: "投资分析工作流，使用百炼API和内置工具"
+
+# 前端配置
+front_end:
+  _type: fastapi
+  host: "0.0.0.0"
+  port: 8000
+  title: "NVIDIA NeMo Agent Toolkit Investment Analysis Platform"
+  description: "基于NeMo Agent Toolkit和百炼API的投资分析平台"
+  version: "2.0.0"
+  docs_url: "/docs"
+  redoc_url: "/redoc"

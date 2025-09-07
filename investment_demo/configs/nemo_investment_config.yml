@@ -1,0 +1,186 @@
+# SPDX-FileCopyrightText: Copyright (c) 2024-2025, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# NVIDIA NeMo Agent Toolkit Investment Analysis Configuration
+# 基于真实NeMo Agent Toolkit的投资分析平台配置
+
+general:
+  use_uvloop: true
+  verbose: true
+
+# LLM配置 - 基于NVIDIA NeMo Agent Toolkit和百炼API
+llms:
+  # 主要LLM - 使用百炼API (Bailian)
+  bailian_llm:
+    _type: openai
+    model_name: "qwen-plus"
+    api_key: "sk-f56610e3a8904dfb90a098c700d3f284"
+    base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+    temperature: 0.1
+    max_tokens: 2000
+  
+  # 备用LLM - NVIDIA NIM (如果可用)
+  nim_llm:
+    _type: nim
+    model_name: meta/llama-3.1-70b-instruct
+    temperature: 0.1
+    max_tokens: 2000
+  
+  # 备用LLM - OpenAI (如果可用)
+  openai_llm:
+    _type: openai
+    model_name: gpt-4o
+    temperature: 0.1
+    max_tokens: 2000
+
+# 工具配置
+functions:
+  # 市场数据工具
+  stock_market_data:
+    _type: stock_market_data
+    description: "获取股票市场数据，包括历史价格、成交量、技术指标等"
+    max_results: 100
+  
+  # 情感分析工具
+  sentiment_analysis:
+    _type: sentiment_analysis
+    description: "分析股票相关文本的情感倾向，包括新闻、评论、公告等"
+    models: ["textblob", "vader"]
+  
+  # 新闻分析工具
+  news_analysis:
+    _type: news_analysis
+    description: "获取和分析股票相关新闻和公告信息"
+    max_results: 50
+  
+  # 技术分析工具
+  technical_analysis:
+    _type: technical_analysis
+    description: "进行技术指标分析，包括RSI、MACD、MA、布林带等"
+    indicators: ["rsi", "macd", "ma", "bollinger_bands"]
+  
+  # 投资组合管理工具
+  portfolio_manager:
+    _type: portfolio_manager
+    description: "管理投资组合，包括买入、卖出、持仓查询等操作"
+  
+  # 当前时间工具
+  current_datetime:
+    _type: current_datetime
+    description: "获取当前日期和时间"
+
+# 工作流配置
+workflows:
+  # 基础投资分析工作流 - 使用百炼API
+  basic_investment_analysis:
+    _type: react_agent
+    tool_names: [stock_market_data, sentiment_analysis, news_analysis, technical_analysis, current_datetime]
+    llm_name: bailian_llm
+    verbose: true
+    parse_agent_response_max_retries: 3
+    description: "基础投资分析工作流，提供股票的基本分析功能"
+  
+  # 深度研究分析工作流 - 使用百炼API
+  deep_research_analysis:
+    _type: react_agent
+    tool_names: [stock_market_data, sentiment_analysis, news_analysis, technical_analysis, current_datetime]
+    llm_name: bailian_llm
+    verbose: true
+    parse_agent_response_max_retries: 5
+    description: "深度研究分析工作流，提供全面的投资分析"
+  
+  # 投资组合管理工作流 - 使用百炼API
+  portfolio_management:
+    _type: react_agent
+    tool_names: [portfolio_manager, stock_market_data, current_datetime]
+    llm_name: bailian_llm
+    verbose: true
+    parse_agent_response_max_retries: 3
+    description: "投资组合管理工作流，支持投资组合的创建、管理和分析"
+  
+  # 批判性思维分析工作流 - 使用百炼API
+  critical_thinking_analysis:
+    _type: react_agent
+    tool_names: [stock_market_data, sentiment_analysis, news_analysis, technical_analysis, current_datetime]
+    llm_name: bailian_llm
+    verbose: true
+    parse_agent_response_max_retries: 5
+    description: "批判性思维分析工作流，通过多角度分析提供投资建议"
+
+# 评估配置
+eval:
+  general:
+    output_dir: .tmp/nat/investment_analysis/
+    dataset:
+      _type: json
+      file_path: data/investment_test_dataset.json
+  
+  evaluators:
+    # 投资建议准确性评估 - 使用百炼API
+    investment_accuracy:
+      _type: ragas
+      metric: AnswerAccuracy
+      llm_name: bailian_llm
+    
+    # 分析相关性评估 - 使用百炼API
+    analysis_relevance:
+      _type: ragas
+      metric: ContextRelevance
+      llm_name: bailian_llm
+    
+    # 响应基础性评估 - 使用百炼API
+    response_groundedness:
+      _type: ragas
+      metric: ResponseGroundedness
+      llm_name: bailian_llm
+
+# 前端配置
+front_end:
+  _type: fastapi
+  host: "0.0.0.0"
+  port: 8000
+  title: "NVIDIA NeMo Agent Toolkit Investment Analysis Platform"
+  description: "AI驱动的全球投资分析平台，支持A股、港股、美股"
+  version: "2.0.0"
+  docs_url: "/docs"
+  redoc_url: "/redoc"
+
+# 认证配置
+authentication:
+  _type: api_key
+  header_name: "X-API-Key"
+  description: "API Key认证"
+
+# 可观察性配置
+observability:
+  exporters:
+    - _type: console
+      level: INFO
+    - _type: file
+      file_path: logs/investment_analysis.log
+      level: DEBUG
+  
+  processors:
+    - _type: span_processor
+      batch_size: 100
+      export_timeout: 30
+
+# 性能分析配置
+profiler:
+  enabled: true
+  output_dir: .tmp/nat/profiling/
+  include_tokens: true
+  include_timings: true
+  include_memory: true
